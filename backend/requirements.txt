@@ -1,0 +1,43 @@
+# Core Framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
+python-dotenv>=1.0.0
+
+# Database
+sqlalchemy>=2.0.36
+asyncpg>=0.30.0
+alembic>=1.14.0
+
+# Redis
+redis>=5.2.0
+
+# ML / AI
+xgboost>=2.1.0
+scikit-learn>=1.5.0
+imbalanced-learn>=0.12.0
+pandas>=2.2.0
+numpy>=1.26.0
+joblib>=1.4.0
+shap>=0.46.0
+
+# LangGraph / LangChain Agent
+langgraph>=0.4.0
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-google-genai>=2.1.0
+
+# ChromaDB / Embeddings
+chromadb>=0.5.0
+sentence-transformers>=3.3.0
+
+# HTTP client
+httpx>=0.28.0
+
+# Geospatial (location analysis)
+geopy>=2.4.0
+
+# Async utilities
+aiofiles>=24.0.0
+anyio>=4.0.0

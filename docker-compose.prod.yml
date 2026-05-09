@@ -1,0 +1,60 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: fraud_detection
+      POSTGRES_USER: fraud_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fraud_user -d fraud_detection"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+    volumes:
+      - redis_data:/data
+
+  backend:
+    image: ${BACKEND_IMAGE:-fraud-detection-backend:latest}
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env.prod
+    environment:
+      DATABASE_URL: "postgresql+asyncpg://fraud_user:${POSTGRES_PASSWORD}@postgres:5432/fraud_detection"
+      REDIS_URL: "redis://:${REDIS_PASSWORD}@redis:6379/0"
+      CHROMADB_PATH: "/app/chromadb_data"
+      ML_MODEL_PATH: "/app/ml/models/fraud_model.joblib"
+    volumes:
+      - chromadb_data:/app/chromadb_data
+      - ml_models:/app/ml/models
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: "1G"
+
+  frontend:
+    image: ${FRONTEND_IMAGE:-fraud-detection-frontend:latest}
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  redis_data:
+  chromadb_data:
+  ml_models:
